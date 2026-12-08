@@ -23,9 +23,6 @@ fi
 rm -rf "$DIST_DIR"
 mkdir -p "$APP_BUNDLE/Contents/MacOS" "$APP_BUNDLE/Contents/Resources"
 
-# Copy standalone CLI-launchable binary
-cp "$BUILT_BIN" "$DIST_DIR/$APP_NAME"
-
 # Assemble clickable macOS .app bundle
 cp "$BUILT_BIN" "$APP_BUNDLE/Contents/MacOS/$APP_NAME"
 
@@ -65,9 +62,7 @@ codesign --force --deep --sign - "$APP_BUNDLE" >/dev/null 2>&1 || true
 
 echo ""
 echo "Build succeeded:"
-echo "  Binary:     $DIST_DIR/$APP_NAME"
 echo "  App Bundle: $APP_BUNDLE"
 echo ""
 echo "Run with:"
 echo "  open \"$APP_BUNDLE\""
-echo "  # or: \"$DIST_DIR/$APP_NAME\""
