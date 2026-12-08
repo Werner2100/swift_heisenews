@@ -2,9 +2,12 @@ import Foundation
 import SwiftData
 
 /// Persistent SwiftData model representing a Heise News article.
+/// SwiftData requires `@Model` types to be reference types (`class`) so it can track changes and identity.
 @Model
 public final class Article {
+  // Enforce uniqueness on `articleID` so re-importing the same article updates instead of duplicating.
   #Unique<Article>([\.articleID])
+  // Create SQLite B-tree indexes for fast date sorting and topic/headline lookups.
   #Index<Article>([\.timestamp], [\.topic], [\.headline])
 
   /// Unique numeric Heise article identifier.

@@ -45,6 +45,8 @@ public actor SearchIndexService {
   private static let logger = Logger(subsystem: "de.heisenews.app", category: "SearchIndex")
   private static let sqliteTransient = unsafeBitCast(-1, to: sqlite3_destructor_type.self)
 
+  // `nonisolated(unsafe)` is needed because `deinit` runs outside actor isolation,
+  // which is safe here since `deinit` only executes after all references to this actor are gone.
   nonisolated(unsafe) private var db: OpaquePointer?
 
   /// Opens or creates a file-backed SQLite FTS5 database at `databaseURL`.
@@ -98,12 +100,14 @@ public actor SearchIndexService {
     guard !entries.isEmpty else { return }
     let db = try requireDB()
 
+    // Wrap the entire batch in a single SQLite transaction for dramatically faster bulk writes.
     try execute(db: db, sql: "BEGIN IMMEDIATE;")
     do {
       var deleteFTS: OpaquePointer?
       var insertFTS: OpaquePointer?
       var upsertMeta: OpaquePointer?
 
+      // `defer` guarantees C SQLite statements are always freed, even if an error is thrown.
       defer {
         sqlite3_finalize(deleteFTS)
         sqlite3_finalize(insertFTS)

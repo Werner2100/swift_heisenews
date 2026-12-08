@@ -115,6 +115,7 @@ public actor JSONImportService {
     let decoder = JSONDecoder()
 
     for (fileIndex, fileURL) in jsonFiles.enumerated() {
+      // Cooperatively abort if the user clicked Cancel in the import sheet.
       try Task.checkCancellation()
 
       let fileName = fileURL.lastPathComponent

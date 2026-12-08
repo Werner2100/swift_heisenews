@@ -73,6 +73,7 @@ struct ArticleListView: View {
           .frame(maxWidth: .infinity, maxHeight: .infinity)
       }
     } else {
+      // Native macOS Table: `onAppear` on the first column triggers lazy pagination as you scroll.
       Table(viewModel.rows, selection: $viewModel.selectedArticleID) {
         TableColumn("Headline") { row in
           Text(row.headline)
@@ -119,6 +120,8 @@ struct ArticleListView: View {
         }
         .width(min: 100, ideal: 150, max: 240)
       }
+      // In SwiftUI on macOS, `contextMenu(forSelectionType:menu:primaryAction:)` is the native
+      // hook for double-clicking a Table row (while also providing a right-click menu).
       .contextMenu(forSelectionType: ArticleRow.ID.self) { selectedIDs in
         if let id = selectedIDs.first {
           Button("Show Details") {

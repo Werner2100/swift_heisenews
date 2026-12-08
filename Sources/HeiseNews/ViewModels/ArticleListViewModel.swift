@@ -165,6 +165,7 @@ final class ArticleListViewModel {
     let container = modelContainer
     let index = searchIndex
 
+    // Capture `[weak self]` so a long-running import does not keep the view model alive unnecessarily.
     importTask = Task { [weak self] in
       let importer = JSONImportService(modelContainer: container)
       do {
@@ -204,6 +205,7 @@ final class ArticleListViewModel {
     importTask?.cancel()
   }
 
+  /// Debounces rapid typing by waiting 250 ms before running the FTS5 search query.
   private func scheduleSearch() {
     searchTask?.cancel()
     searchTask = Task {

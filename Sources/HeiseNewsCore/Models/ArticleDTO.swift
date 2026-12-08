@@ -25,6 +25,7 @@ public struct ArticleDTO: Codable, Sendable, Equatable {
   /// Keyword tags, if present in the JSON.
   public let keyword: [String]?
 
+  /// Maps Swift's camelCase property names to the JSON file's snake_case keys (e.g., `no_comments`).
   private enum CodingKeys: String, CodingKey {
     case id
     case headline
